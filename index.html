@@ -692,6 +692,11 @@ const ISP_APIS = [
   { url:'https://freeipapi.com/api/json', parse: d=>({ ip:d.ipAddress, org:'', asn:'', country:d.countryName||'?', countryCode:d.countryCode||'' }) },
 ];
 
+// Last resort: asked only when every API above failed, so the address reaches it only then
+const ISP_FALLBACK_APIS = [
+  { url:'https://api.internetdata.io/myip', parse: d=>({ ip:d.ip, org:d.asn?.name||d.company?.name||'', asn:d.asn?.asn?'AS'+d.asn.asn:'', country:d.location?.country_name||'?', countryCode:d.location?.country||'' }) },
+];
+
 // WebRTC local IP detection — works without any API
 function getWebRTCIPs(){
   return new Promise(resolve=>{
@@ -775,6 +780,10 @@ async function detectISP(){
     const r = await p;
     if(r && r.ip){ data=r; break; }
   }
+  for(const api of ISP_FALLBACK_APIS){
+    if(data) break;
+    data = await fetchISPApi(api).catch(()=>null);
+  }
 
   if(!data){
     document.getElementById('ispName').textContent = 'نامشخص (API بلاک است)';
@@ -809,7 +818,7 @@ async function detectISP(){
 
 // Try APIs in background after local DB hit — update if we get better info
 async function tryAPIsBackground(rtcIP){
-  for(const api of ISP_APIS){
+  for(const api of [...ISP_APIS, ...ISP_FALLBACK_APIS]){
     try{
       const r = await fetchISPApi(api);
       if(r && r.ip){
