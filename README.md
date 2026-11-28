@@ -149,6 +149,7 @@ Even a TLS or CORS error counts as reachable — it means the IP responded.
 - **QR code** generated via `api.qrserver.com` (free, no API key)
 - **History** stored in browser `localStorage` — private, never sent anywhere
 - **ISP detection** via `ipapi.co/json/` — only used to show your operator name
+- If every ISP lookup fails, [InternetData](https://internetdata.io) is asked last (no key needed: [terms](https://internetdata.io/terms), [privacy](https://internetdata.io/privacy))
 - Works as a **static file** — can be served from GitHub Pages, any web host, or opened locally
 
 ---
